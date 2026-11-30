@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BVU Learning – Hệ Thống Hỗ Trợ Học Tập Thông Minh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0F294A',
+              dark: '#091B33',
+              light: '#1E3F6B',
+            },
+            bvuorange: {
+              DEFAULT: '#F97316',
+              dark: '#EA580C',
+              light: '#FFF7ED',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F294A;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 lg:pb-8">
+
+  <header class="sticky top-0 z-30 bg-navy text-white shadow-md border-b border-navy-light">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-bvuorange flex items-center justify-center font-extrabold text-white text-lg shadow-sm shrink-0">
+          BVU
+        </div>
+        <div>
+          <div class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">BVU LEARNING</div>
+          <div class="text-[11px] sm:text-xs text-orange-200 leading-tight">Hỗ trợ học tập tân sinh viên • ĐH Bà Rịa – Vũng Tàu</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('task')" class="bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+          <span>+ Bài tập</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="hidden lg:block bg-navy-dark border-t border-navy-light">
+      <div id="desktop-nav" class="max-w-7xl mx-auto px-4 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5"></div>
+    </nav>
+  </header>
+
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2 sm:px-0"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 pt-5">
+
+    <!-- 1. TRANG CHỦ -->
+    <section id="tab-home" class="tab-section space-y-6">
+      <div class="bg-gradient-to-br from-navy via-navy-light to-navy-dark text-white rounded-3xl p-5 sm:p-8 shadow-lg relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 bg-bvuorange/20 border border-bvuorange/40 text-orange-200 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+            <span>🎓</span> Tân sinh viên Trường ĐH Bà Rịa – Vũng Tàu
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-2">
+            Xin chào sinh viên năm nhất BVU!
+          </h1>
+          <p class="text-slate-200 text-sm sm:text-base leading-relaxed mb-5">
+            <strong>BVU Learning</strong> giúp bạn quản lý môn học, theo dõi deadline, áp dụng phương pháp học thông minh, luyện tập trắc nghiệm và đồng hành cùng Gia sư AI ngay trên điện thoại.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="switchTab('courses')" class="bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white font-bold text-sm sm:text-base px-5 py-3.5 rounded-2xl shadow-md transition flex items-center gap-2">
+              <span>🚀</span> Bắt đầu học tập
+            </button>
+            <button onclick="switchTab('smart-study')" class="bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-sm sm:text-base px-5 py-3.5 rounded-2xl border border-white/20 transition flex items-center gap-2">
+              <span>⏱️</span> Đồng hồ Pomodoro
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1">Môn học đang học</div>
+          <div id="home-stat-courses" class="text-2xl sm:text-3xl font-extrabold text-navy">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1">Bài tập chưa xong</div>
+          <div id="home-stat-pending" class="text-2xl sm:text-3xl font-extrabold text-bvuorange">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1">Đã hoàn thành</div>
+          <div id="home-stat-done" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1">Tài liệu lưu trữ</div>
+          <div id="home-stat-docs" class="text-2xl sm:text-3xl font-extrabold text-navy-light">0</div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-navy mb-3 flex items-center gap-2">
+          <span>✨</span> Các chức năng chính
+        </h2>
+        <div id="home-features-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-navy flex items-center gap-2">
+              <span>⏰</span> Bài tập sắp đến hạn
+            </h2>
+            <button onclick="switchTab('tasks')" class="text-xs sm:text-sm font-semibold text-bvuorange hover:underline">
+              Xem tất cả →
+            </button>
+          </div>
+          <div id="home-upcoming-tasks" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h2 class="text-base sm:text-lg font-bold text-navy mb-3 flex items-center gap-2">
+            <span>📢</span> Thông báo &amp; Lưu ý cho sinh viên năm nhất
+          </h2>
+          <ul class="space-y-3 text-sm text-slate-700">
+            <li class="p-3 rounded-xl bg-bvuorange-light border border-orange-200 flex items-start gap-2.5">
+              <span class="text-lg">💡</span>
+              <div>
+                <p class="font-semibold text-navy">Dữ liệu lưu tự động trên thiết bị của bạn</p>
+                <p class="text-xs text-slate-600 mt-0.5">Mọi môn học, ghi chú, bài tập và lịch sử học tập đều được lưu trong trình duyệt (LocalStorage) để bảo vệ quyền riêng tư.</p>
+              </div>
+            </li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+              <span class="text-lg">💻</span>
+              <div>
+                <p class="font-semibold text-navy">Sẵn sàng môn: Công nghệ số</p>
+                <p class="text-xs text-slate-600 mt-0.5">Hệ thống đã tạo sẵn môn <strong>Công nghệ số</strong>, tài liệu mẫu và bài kiểm tra trắc nghiệm để bạn trải nghiệm ngay.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUẢN LÝ MÔN HỌC -->
+    <section id="tab-courses" class="tab-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-navy flex items-center gap-2">
+            <span>📚</span> Quản lý môn học
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Thêm, sửa, xóa môn học và viết ghi chú ôn tập cho từng môn.</p>
+        </div>
+        <button onclick="openCourseForm()" class="bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white font-bold text-sm px-4 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+          <span>+</span> Thêm môn học mới
+        </button>
+      </div>
+
+      <div id="course-form-card" class="hidden bg-white p-5 rounded-2xl border-2 border-bvuorange shadow-md">
+        <h2 id="course-form-title" class="text-base sm:text-lg font-bold text-navy mb-3">Thêm môn học mới</h2>
+        <form id="course-form" onsubmit="handleCourseSubmit(event)" class="space-y-4">
+          <input type="hidden" id="course-edit-id" />
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Tên môn học *</label>
+            <input id="course-name" type="text" required placeholder="Ví dụ: Công nghệ số, Tin học đại cương..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange focus:ring-2 focus:ring-orange-200 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Mô tả môn học</label>
+            <textarea id="course-desc" rows="2" placeholder="Mục tiêu, giảng viên, lịch học hoặc tóm tắt nội dung..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange focus:ring-2 focus:ring-orange-200 outline-none text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Ghi chú học tập</label>
+            <textarea id="course-note" rows="3" placeholder="Ghi chú nhanh công thức, lưu ý kiểm tra, điểm cần nhớ..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange focus:ring-2 focus:ring-orange-200 outline-none text-sm"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-2 justify-end">
+            <button type="button" onclick="closeCourseForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
+              Hủy
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold text-sm shadow-sm">
+              Lưu môn học
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="courses-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 3. THƯ VIỆN TÀI LIỆU -->
+    <section id="tab-library" class="tab-section hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-navy flex items-center gap-2">
+              <span>📁</span> Thư viện tài liệu
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Lưu trữ, phân loại theo môn học, tìm kiếm và mở/tải tài liệu (PDF, Word, PowerPoint, ghi chú).</p>
+          </div>
+          <button onclick="toggleDocForm()" class="bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white font-bold text-sm px-4 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+            <span>+</span> Thêm tài liệu
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="relative">
+            <input id="doc-search" oninput="renderDocs()" type="text" placeholder="🔍 Tìm kiếm tên tài liệu hoặc định dạng..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange focus:ring-2 focus:ring-orange-200 outline-none text-sm" />
+          </div>
+          <div>
+            <select id="doc-filter-course" onchange="renderDocs()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange focus:ring-2 focus:ring-orange-200 outline-none text-sm bg-white">
+              <option value="ALL">Tất cả môn học</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="doc-form-card" class="hidden bg-white p-5 rounded-2xl border-2 border-bvuorange shadow-md">
+        <h2 class="text-base sm:text-lg font-bold text-navy mb-3">Thêm tài liệu học tập</h2>
+        <form id="doc-form" onsubmit="handleDocSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Tên tài liệu *</label>
+              <input id="doc-title" type="text" required placeholder="Ví dụ: Slide Chương 1 - Chuyển đổi số" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Môn học *</label>
+              <select id="doc-course" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm bg-white"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Loại tài liệu *</label>
+              <select id="doc-type" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm bg-white">
+                <option value="PDF">PDF (.pdf)</option>
+                <option value="Word">Word (.doc / .docx)</option>
+                <option value="PowerPoint">PowerPoint (.ppt / .pptx)</option>
+                <option value="Ghi chú">Tóm tắt / Ghi chú văn bản</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Chọn tệp từ thiết bị (tùy chọn)</label>
+              <input id="doc-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md" onchange="handleFilePick(event)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Liên kết hoặc nội dung tóm tắt tài liệu</label>
+            <textarea id="doc-content" rows="2" placeholder="Nhập đường dẫn tài liệu (https://...) hoặc nội dung tóm tắt để mở xem nhanh..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleDocForm(false)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Hủy</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold text-sm">Lưu tài liệu</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="docs-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 4. QUẢN LÝ BÀI TẬP VÀ DEADLINE -->
+    <section id="tab-tasks" class="tab-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-navy flex items-center gap-2">
+            <span>✅</span> Quản lý bài tập &amp; Deadline
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Tự động sắp xếp theo hạn nộp, theo dõi tiến độ và đánh dấu hoàn thành.</p>
+        </div>
+        <button onclick="toggleTaskForm()" class="bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white font-bold text-sm px-4 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+          <span>+</span> Thêm bài tập
+        </button>
+      </div>
+
+      <div id="task-form-card" class="hidden bg-white p-5 rounded-2xl border-2 border-bvuorange shadow-md">
+        <h2 class="text-base sm:text-lg font-bold text-navy mb-3">Thêm bài tập mới</h2>
+        <form id="task-form" onsubmit="handleTaskSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Tên bài tập *</label>
+              <input id="task-title" type="text" required placeholder="Ví dụ: Làm báo cáo thực hành Tuần 2" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Môn học *</label>
+              <input id="task-course" list="course-datalist" required placeholder="Nhập hoặc chọn môn học..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm" />
+              <datalist id="course-datalist"></datalist>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Hạn nộp (Deadline) *</label>
+              <input id="task-deadline" type="date" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Trạng thái</label>
+              <select id="task-status" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm bg-white">
+                <option value="Chưa làm">Chưa làm</option>
+                <option value="Đang làm">Đang làm</option>
+                <option value="Đã hoàn thành">Đã hoàn thành</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-1">Ghi chú nội dung</label>
+            <textarea id="task-note" rows="2" placeholder="Yêu cầu bài làm, số trang, định dạng nộp..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-bvuorange outline-none text-sm"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleTaskForm(false)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Hủy</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold text-sm">Lưu bài tập</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="setTaskFilter('ALL')" id="filter-task-ALL" class="task-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy text-white shrink-0">Tất cả</button>
+        <button onclick="setTaskFilter('Chưa làm')" id="filter-task-Chưa làm" class="task-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 shrink-0">Chưa làm</button>
+        <button onclick="setTaskFilter('Đang làm')" id="filter-task-Đang làm" class="task-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 shrink-0">Đang làm</button>
+        <button onclick="setTaskFilter('Đã hoàn thành')" id="filter-task-Đã hoàn thành" class="task-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 shrink-0">Đã hoàn thành</button>
+      </div>
+
+      <div id="tasks-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 5. GIA SƯ AI -->
+    <section id="tab-ai-tutor" class="tab-section hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-navy flex items-center gap-2">
+              <span>🤖</span> Gia sư AI hỗ trợ học tập
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Giải thích dễ hiểu, hướng dẫn từng bước, tạo câu hỏi trắc nghiệm, flashcard và khuyến khích bạn tự suy nghĩ trước khi xem đáp án.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+              <span>Mở ChatGPT</span> <span>↗</span>
+            </a>
+            <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-bvuorange hover:bg-bvuorange-dark text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+              <span>Mở Gemini</span> <span>↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-1.5">
+          <p class="font-bold flex items-center gap-1.5">
+            <span>ℹ️</span> Lưu ý quan trọng về kết nối AI thật:
+          </p>
+          <p>
+            Hiện tại hệ thống đang chạy ở <strong>Chế độ hướng dẫn học tập nội bộ</strong> (chưa gắn API Key trực tiếp trong trình duyệt để đảm bảo an toàn bảo mật). Khi bạn nhập câu hỏi, Gia sư AI sẽ đưa ra gợi ý tư duy, ví dụ thực tế, câu hỏi ôn tập hoặc cấu trúc flashcard để bạn tự thực hành trước.
+          </p>
+          <p class="text-xs text-amber-800">
+            <strong>Hướng dẫn tích hợp API thật (khi triển khai):</strong> Tạo backend trung gian (Node.js / Python / Cloudflare Worker) lưu biến môi trường API Key ở phía máy chủ, sau đó gọi hàm <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">fetch('/api/ai-tutor')</code> từ giao diện này thay vì đặt API Key trực tiếp vào mã nguồn HTML/JS phía trình duyệt.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-navy uppercase tracking-wide mb-2">Chọn cách Gia sư AI hỗ trợ</label>
+          <div id="ai-mode-buttons" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="ai-chat-box" class="h-80 sm:h-96 overflow-y-auto p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"></div>
+
+        <form id="ai-chat-form" onsubmit="handleAiSend(event)" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="ai-input" type="text" required placeholder="Nhập chủ đề hoặc câu hỏi (VD: Điện toán đám mây là gì?)" class="flex-1 px-4 py-3.5 rounded-xl border border-slate-300 focus:border-bvuorange focus:ring-2 focus:ring-orange-200 outline-none text-sm" />
+          <button type="submit" class="bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white font-bold px-6 py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+            <span>Gửi câu hỏi</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. PHƯƠNG PHÁP HỌC TẬP THÔNG MINH -->
+    <section id="tab-smart-study" class="tab-section hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-navy flex items-center gap-2">
+          <span>🧠</span> Phương pháp học tập thông minh (7 phương pháp)
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Áp dụng khoa học nhận thức và công cụ hỗ trợ học tập hiện đại cho sinh viên năm nhất.
+        </p>
+      </div>
+
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold text-navy">A. Đồng hồ Pomodoro</h2>
+          <div class="flex gap-2">
+            <button id="pomo-mode-focus" onclick="setPomodoroMode('focus')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-bvuorange text-white">Học tập (25 phút)</button>
+            <button id="pomo-mode-break" onclick="setPomodoroMode('break')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700">Nghỉ ngơi (5 phút)</button>
+          </div>
+        </div>
+
+        <div class="text-center py-6 bg-slate-50 rounded-2xl border border-slate-200">
+          <div id="pomo-label" class="text-xs font-bold uppercase tracking-wider text-bvuorange mb-1">Phiên tập trung học tập</div>
+          <div id="pomo-display" class="text-5xl sm:text-6xl font-extrabold text-navy tabular-nums my-2">25:00</div>
+          <div class="flex flex-wrap justify-center gap-3 mt-5 px-4">
+            <button onclick="startPomodoro()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-sm">
+              ▶ Bắt đầu
+            </button>
+            <button onclick="pausePomodoro()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-sm shadow-sm">
+              ⏸ Tạm dừng
+            </button>
+            <button onclick="resetPomodoro()" class="px-6 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-navy font-bold text-sm">
+              ↺ Đặt lại
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-lg font-extrabold text-navy">B. Active Recall (Tự gợi nhớ chủ động)</h2>
+          <p class="text-xs sm:text-sm text-slate-600">Tự trả lời câu hỏi trước khi mở đáp án để tăng khả năng ghi nhớ dài hạn.</p>
+          <div class="p-4 rounded-xl bg-navy-light/5 border border-navy/10">
+            <div class="text-xs font-bold text-bvuorange uppercase mb-1">Câu hỏi gợi nhớ</div>
+            <p id="recall-question" class="font-semibold text-navy text-sm sm:text-base"></p>
+          </div>
+          <textarea id="recall-answer-input" rows="2" placeholder="Viết câu trả lời theo trí nhớ của bạn..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-bvuorange"></textarea>
+          <div id="recall-solution-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950"></div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleRecallAnswer()" class="px-4 py-2.5 rounded-xl bg-navy text-white font-bold text-xs sm:text-sm">Xem đáp án</button>
+            <button onclick="nextRecallQuestion()" class="px-4 py-2.5 rounded-xl bg-bvuorange text-white font-bold text-xs sm:text-sm">Câu hỏi tiếp theo →</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-lg font-extrabold text-navy">D. Phương pháp Socratic (Câu hỏi gợi mở)</h2>
+          <p class="text-xs sm:text-sm text-slate-600">Học bằng cách trả lời chuỗi câu hỏi gợi mở, không đưa đáp án ngay lập tức.</p>
+          <div class="p-4 rounded-xl bg-bvuorange-light border border-orange-200">
+            <div class="text-xs font-bold text-bvuorange uppercase mb-1">Câu hỏi gợi mở</div>
+            <p id="socratic-prompt" class="font-semibold text-navy text-sm sm:text-base"></p>
+          </div>
+          <input id="socratic-user-input" type="text" placeholder="Suy nghĩ và nhập ý kiến của bạn..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-bvuorange" />
+          <div id="socratic-hint-box" class="hidden p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm text-slate-800"></div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="showSocraticHint()" class="px-4 py-2.5 rounded-xl bg-navy text-white font-bold text-xs sm:text-sm">Gợi ý suy nghĩ tiếp</button>
+            <button onclick="nextSocraticTopic()" class="px-4 py-2.5 rounded-xl bg-bvuorange text-white font-bold text-xs sm:text-sm">Chủ đề khác →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold text-navy">C. Spaced Repetition (Lịch ôn tập 1 - 3 - 7 - 14 ngày)</h2>
+        <form id="sr-form" onsubmit="handleSrAdd(event)" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="sr-topic-input" type="text" required placeholder="Nhập kiến thức cần ghi nhớ (VD: Khái niệm An toàn thông tin)..." class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-bvuorange" />
+          <button type="submit" class="px-5 py-3 rounded-xl bg-bvuorange hover:bg-bvuorange-dark text-white font-bold text-sm shrink-0">
+            + Tạo lịch ôn tập
+          </button>
+        </form>
+        <div id="sr-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 mb-2">Liên kết ngoài</span>
+            <h3 class="text-base font-extrabold text-navy">E. ChatPDF</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Tải tài liệu PDF lên và mở dịch vụ ChatPDF bên ngoài để hỏi đáp nhanh nội dung giáo trình.</p>
+            <label class="mt-3 block">
+              <span class="text-xs font-semibold text-navy block mb-1">Chọn file PDF chuẩn bị:</span>
+              <input type="file" accept=".pdf" onchange="handleChatPdfFile(event)" class="w-full text-xs border border-slate-200 rounded-xl p-2 bg-slate-50" />
+            </label>
+            <p id="chatpdf-file-info" class="text-xs text-emerald-700 font-medium mt-1.5"></p>
+          </div>
+          <a href="https://www.chatpdf.com" target="_blank" rel="noopener noreferrer" class="w-full text-center py-3 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold text-xs sm:text-sm transition">
+            Mở ChatPDF (Liên kết ngoài) ↗
+          </a>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 mb-2">Liên kết ngoài</span>
+            <h3 class="text-base font-extrabold text-navy">F. SciSpace</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Khám phá và đọc hiểu các bài báo, tài liệu học thuật phục vụ nghiên cứu và tiểu luận môn học.</p>
+          </div>
+          <a href="https://typeset.io" target="_blank" rel="noopener noreferrer" class="w-full text-center py-3 px-4 rounded-xl bg-bvuorange hover:bg-bvuorange-dark text-white font-bold text-xs sm:text-sm transition">
+            Truy cập SciSpace (Liên kết ngoài) ↗
+          </a>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 mb-2">Liên kết ngoài</span>
+            <h3 class="text-base font-extrabold text-navy">G. Perplexity</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Tìm kiếm thông tin cập nhật và đối chiếu nguồn tham khảo khi làm bài tập hoặc thuyết trình.</p>
+          </div>
+          <a href="https://www.perplexity.ai" target="_blank" rel="noopener noreferrer" class="w-full text-center py-3 px-4 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold text-xs sm:text-sm transition">
+            Truy cập Perplexity (Liên kết ngoài) ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. KIỂM TRA VÀ LUYỆN TẬP -->
+    <section id="tab-quiz" class="tab-section hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-navy flex items-center gap-2">
+            <span>📝</span> Kiểm tra &amp; Luyện tập: Công nghệ số
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">5 câu hỏi trắc nghiệm nền tảng về môn Công nghệ số dành cho sinh viên năm nhất.</p>
+        </div>
+        <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl border border-navy text-navy font-bold text-xs sm:text-sm hover:bg-slate-50 shrink-0">
+          ↺ Làm lại bài kiểm tra
+        </button>
+      </div>
+
+      <div id="quiz-container" class="space-y-4"></div>
+
+      <div id="quiz-submit-bar" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div id="quiz-progress-text" class="text-sm font-semibold text-slate-600">Đã chọn: 0 / 5 câu hỏi</div>
+        <button onclick="submitQuiz()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white font-bold text-sm sm:text-base shadow-sm">
+          Nộp bài kiểm tra
+        </button>
+      </div>
+
+      <div id="quiz-result-card" class="hidden bg-white p-6 rounded-2xl border-2 border-navy shadow-md space-y-2"></div>
+    </section>
+
+    <!-- 8. THEO DÕI TIẾN ĐỘ HỌC TẬP -->
+    <section id="tab-progress" class="tab-section hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-navy flex items-center gap-2">
+          <span>📊</span> Theo dõi tiến độ học tập
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Số liệu thống kê thực tế từ môn học, bài tập và hoạt động học tập của bạn (không tạo điểm giả).</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Tổng số môn học</div>
+          <div id="prog-total-courses" class="text-2xl sm:text-3xl font-extrabold text-navy mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Tổng số bài tập</div>
+          <div id="prog-total-tasks" class="text-2xl sm:text-3xl font-extrabold text-navy mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Đã hoàn thành</div>
+          <div id="prog-done-tasks" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Chưa hoàn thành</div>
+          <div id="prog-undone-tasks" class="text-2xl sm:text-3xl font-extrabold text-bvuorange mt-1">0</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Tỷ lệ hoàn thành</div>
+          <div id="prog-rate" class="text-2xl sm:text-3xl font-extrabold text-navy-light mt-1">0%</div>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <div class="flex justify-between text-sm font-bold text-navy">
+          <span>Tiến độ hoàn thành bài tập</span>
+          <span id="prog-bar-label">0%</span>
+        </div>
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+          <div id="prog-bar-fill" class="h-full bg-bvuorange transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-base sm:text-lg font-bold text-navy mb-3">🕒 Lịch sử học tập</h2>
+        <div id="study-history-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 9. GÓC TRAO ĐỔI -->
+    <section id="tab-forum" class="tab-section hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h1 class="text-xl sm:text-2xl font-extrabold text-navy flex items-center gap-2">
+            <span>💬</span> Góc trao đổi sinh viên
+          </h1>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+            Bản thử nghiệm (lưu cục bộ trên trình duyệt)
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Đăng câu hỏi, chia sẻ kinh nghiệm học tập năm nhất tại BVU và bình luận trao đổi. <em>Lưu ý: Hệ thống chưa kết nối máy chủ chung nên bài đăng hiện lưu trên trình duyệt của bạn.</em>
+        </p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-base font-bold text-navy mb-3">Đăng câu hỏi hoặc kinh nghiệm mới</h2>
+        <form id="forum-form" onsubmit="handleForumPost(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="forum-author" type="text" required placeholder="Tên của bạn hoặc biệt danh (VD: Minh Anh - K26)" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-bvuorange" />
+            <select id="forum-tag" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-bvuorange bg-white">
+              <option value="Hỏi đáp môn học">Hỏi đáp môn học</option>
+              <option value="Kinh nghiệm năm nhất">Kinh nghiệm năm nhất</option>
+              <option value="Tài liệu & Ôn tập">Tài liệu &amp; Ôn tập</option>
+            </select>
+          </div>
+          <textarea id="forum-content" rows="3" required placeholder="Chia sẻ câu hỏi hoặc kinh nghiệm học tập của bạn..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-bvuorange"></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-3 rounded-xl bg-bvuorange hover:bg-bvuorange-dark text-white font-bold text-sm shadow-sm">
+              Đăng bài trao đổi
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="forum-list" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg">
+    <div id="mobile-nav" class="flex items-center justify-around overflow-x-auto no-scrollbar py-1.5 px-1"></div>
+  </nav>
+
+  <div id="doc-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="viewer-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-bvuorange-light text-bvuorange"></span>
+          <h3 id="viewer-title" class="text-lg font-extrabold text-navy mt-1"></h3>
+        </div>
+        <button onclick="closeDocViewer()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">✕</button>
+      </div>
+      <div id="viewer-body" class="text-sm text-slate-700 whitespace-pre-line bg-slate-50 p-4 rounded-2xl border border-slate-200"></div>
+      <div class="flex justify-end gap-2">
+        <a id="viewer-ext-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2.5 rounded-xl bg-bvuorange text-white font-bold text-sm">Mở liên kết ↗</a>
+        <button onclick="closeDocViewer()" class="px-4 py-2.5 rounded-xl bg-navy text-white font-bold text-sm">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NAV_ITEMS = [
+      { id: 'home', label: 'Trang chủ', short: 'Trang chủ', icon: '🏠', desc: 'Tổng quan, nhắc deadline & bắt đầu học' },
+      { id: 'courses', label: 'Môn học', short: 'Môn học', icon: '📚', desc: 'Quản lý môn học & ghi chú cá nhân' },
+      { id: 'library', label: 'Tài liệu', short: 'Tài liệu', icon: '📁', desc: 'Tìm kiếm & mở tài liệu theo môn' },
+      { id: 'tasks', label: 'Bài tập', short: 'Bài tập', icon: '✅', desc: 'Theo dõi deadline & hoàn thành' },
+      { id: 'ai-tutor', label: 'Gia sư AI', short: 'Gia sư AI', icon: '🤖', desc: 'Giải thích, gợi ý & tạo flashcard' },
+      { id: 'smart-study', label: '7 Phương pháp', short: 'Học thông minh', icon: '🧠', desc: 'Pomodoro, Recall, Socratic & công cụ' },
+      { id: 'quiz', label: 'Kiểm tra', short: 'Kiểm tra', icon: '📝', desc: 'Trắc nghiệm Công nghệ số' },
+      { id: 'progress', label: 'Tiến độ', short: 'Tiến độ', icon: '📊', desc: 'Thống kê & lịch sử học tập' },
+      { id: 'forum', label: 'Trao đổi', short: 'Trao đổi', icon: '💬', desc: 'Hỏi đáp & chia sẻ kinh nghiệm' }
+    ];
+
+    const STORAGE_KEYS = {
+      courses: 'bvu_learning_courses_v1',
+      docs: 'bvu_learning_docs_v1',
+      tasks: 'bvu_learning_tasks_v1',
+      history: 'bvu_learning_history_v1',
+      sr: 'bvu_learning_sr_v1',
+      forum: 'bvu_learning_forum_v1'
+    };
+
+    function getDefaultData() {
+      const today = new Date();
+      const plus3Days = new Date(today.getTime() + 3 * 86400000).toISOString().split('T')[0];
+      const plus7Days = new Date(today.getTime() + 7 * 86400000).toISOString().split('T')[0];
+
+      return {
+        courses: [
+          {
+            id: 'course-cns',
+            name: 'Công nghệ số',
+            description: 'Môn học nền tảng giúp sinh viên năm nhất hiểu về chuyển đổi số, dữ liệu, điện toán đám mây, an toàn thông tin và ứng dụng công nghệ trong đời sống – học tập.',
+            note: 'Ôn kỹ 4 trụ cột chuyển đổi số, phân biệt dữ liệu lớn (Big Data) và nguyên tắc bảo mật mật khẩu.'
+          }
+        ],
+        docs: [
+          {
+            id: 'doc-1',
+            title: 'Tóm tắt chương 1: Tổng quan Công nghệ số & Chuyển đổi số',
+            course: 'Công nghệ số',
+            type: 'PDF',
+            content: 'Nội dung tóm tắt:\n1. Công nghệ số là nền tảng của kinh tế số, chính phủ số và xã hội số.\n2. Chuyển đổi số tập trung vào thay đổi quy trình, giá trị và trải nghiệm dựa trên dữ liệu và công nghệ.\n3. Sinh viên cần rèn luyện kỹ năng số, tư duy phản biện và an toàn thông tin.',
+            url: ''
+          },
+          {
+            id: 'doc-2',
+            title: 'Slide hướng dẫn kỹ năng học tập đại học hiệu quả',
+            course: 'Công nghệ số',
+            type: 'PowerPoint',
+            content: 'Gợi ý cho sinh viên năm nhất BVU:\n- Kết hợp Pomodoro (25 phút tập trung) với ghi chú ngắn gọn sau mỗi buổi học.\n- Chủ động ôn tập theo chu kỳ 1 - 3 - 7 - 14 ngày.',
+            url: ''
+          }
+        ],
+        tasks: [
+          {
+            id: 'task-1',
+            title: 'Làm bài tập trắc nghiệm ôn tập chương 1 Công nghệ số',
+            course: 'Công nghệ số',
+            deadline: plus3Days,
+            status: 'Chưa làm',
+            note: 'Hoàn thành trước buổi thảo luận trên lớp.'
+          },
+          {
+            id: 'task-2',
+            title: 'Soạn ghi chú cá nhân về An toàn thông tin cá nhân',
+            course: 'Công nghệ số',
+            deadline: plus7Days,
+            status: 'Đang làm',
+            note: 'Nêu 3 ví dụ thực tế bảo vệ tài khoản học tập.'
+          }
+        ],
+        history: [
+          {
+            id: 'h-1',
+            time: new Date().toLocaleString('vi-VN'),
+            action: 'Khởi tạo hệ thống BVU Learning cho sinh viên năm nhất'
+          }
+        ],
+        sr: [
+          {
+            id: 'sr-1',
+            topic: 'Khái niệm chuyển đổi số và xã hội số (Công nghệ số)',
+            days: [
+              { day: 1, done: false },
+              { day: 3, done: false },
+              { day: 7, done: false },
+              { day: 14, done: false }
+            ]
+          }
+        ],
+        forum: [
+          {
+            id: 'f-1',
+            author: 'Hoàng Nam – Sinh viên năm nhất BVU',
+            tag: 'Kinh nghiệm năm nhất',
+            content: 'Chào các bạn tân sinh viên! Mình thấy chia nhỏ thời gian học bằng đồng hồ Pomodoro và làm bài trắc nghiệm ngay sau khi đọc tài liệu giúp nhớ bài môn Công nghệ số dễ hơn nhiều.',
+            time: 'Hôm nay',
+            comments: [
+              { author: 'Lan Anh', text: 'Cảm ơn bạn đã chia sẻ, mình cũng đang áp dụng thử!' }
+            ]
+          }
+        ]
+      };
+    }
+
+    let state = {
+      activeTab: 'home',
+      taskFilter: 'ALL',
+      aiMode: 'explain',
+      courses: [],
+      docs: [],
+      tasks: [],
+      history: [],
+      sr: [],
+      forum: [],
+      quizAnswers: {}
+    };
+
+    function loadState() {
+      try {
+        const defaults = getDefaultData();
+        state.courses = JSON.parse(localStorage.getItem(STORAGE_KEYS.courses)) || defaults.courses;
+        state.docs = JSON.parse(localStorage.getItem(STORAGE_KEYS.docs)) || defaults.docs;
+        state.tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.tasks)) || defaults.tasks;
+        state.history = JSON.parse(localStorage.getItem(STORAGE_KEYS.history)) || defaults.history;
+        state.sr = JSON.parse(localStorage.getItem(STORAGE_KEYS.sr)) || defaults.sr;
+        state.forum = JSON.parse(localStorage.getItem(STORAGE_KEYS.forum)) || defaults.forum;
+      } catch (err) {
+        const defaults = getDefaultData();
+        state.courses = defaults.courses;
+        state.docs = defaults.docs;
+        state.tasks = defaults.tasks;
+        state.history = defaults.history;
+        state.sr = defaults.sr;
+        state.forum = defaults.forum;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.courses, JSON.stringify(state.courses));
+        localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(state.docs));
+        localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(state.tasks));
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+        localStorage.setItem(STORAGE_KEYS.sr, JSON.stringify(state.sr));
+        localStorage.setItem(STORAGE_KEYS.forum, JSON.stringify(state.forum));
+      } catch (err) {
+        showToast('Không thể lưu dữ liệu vào trình duyệt.', 'error');
+      }
+    }
+
+    function addHistory(actionText) {
+      state.history.unshift({
+        id: 'h-' + Date.now(),
+        time: new Date().toLocaleString('vi-VN'),
+        action: actionText
+      });
+      if (state.history.length > 30) state.history.pop();
+      saveState();
+      renderProgress();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600' : 'bg-navy';
+      toast.className = `pointer-events-auto ${bg} text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-lg border border-white/15 flex items-center justify-between gap-3`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderNav() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+            active ? 'bg-bvuorange text-white shadow-sm' : 'text-slate-200 hover:bg-white/10'
+          }">
+            <span>${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl min-w-[68px] transition ${
+            active ? 'text-bvuorange bg-bvuorange-light font-bold' : 'text-slate-600 font-medium'
+          }">
+            <span class="text-base leading-none">${item.icon}</span>
+            <span class="text-[10px] mt-1 leading-tight whitespace-nowrap">${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+      renderNav();
+      refreshAllViews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(type) {
+      if (type === 'task') {
+        switchTab('tasks');
+        toggleTaskForm(true);
+      }
+    }
+
+    function renderHome() {
+      const pendingTasks = state.tasks.filter(t => t.status !== 'Đã hoàn thành');
+      const doneTasks = state.tasks.filter(t => t.status === 'Đã hoàn thành');
+
+      document.getElementById('home-stat-courses').textContent = state.courses.length;
+      document.getElementById('home-stat-pending').textContent = pendingTasks.length;
+      document.getElementById('home-stat-done').textContent = doneTasks.length;
+      document.getElementById('home-stat-docs').textContent = state.docs.length;
+
+      const grid = document.getElementById('home-features-grid');
+      grid.innerHTML = NAV_ITEMS.filter(n => n.id !== 'home').map(item => `
+        <button onclick="switchTab('${item.id}')" class="bg-white hover:border-bvuorange active:scale-[0.99] p-4 rounded-2xl border border-slate-200 shadow-sm text-left transition flex flex-col justify-between gap-2">
+          <div class="w-10 h-10 rounded-xl bg-bvuorange-light text-xl flex items-center justify-center">
+            ${item.icon}
+          </div>
+          <div>
+            <div class="font-bold text-navy text-sm sm:text-base">${item.label}</div>
+            <div class="text-xs text-slate-500 mt-0.5 line-clamp-2">${item.desc}</div>
+          </div>
+        </button>
+      `).join('');
+
+      const sortedPending = [...pendingTasks].sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).slice(0, 4);
+      const upcomingBox = document.getElementById('home-upcoming-tasks');
+
+      if (sortedPending.length === 0) {
+        upcomingBox.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">Bạn chưa có bài tập nào đang chờ xử lý. 🎉</p>`;
+      } else {
+        upcomingBox.innerHTML = sortedPending.map(t => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-bold text-navy text-sm truncate">${escapeHtml(t.title)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(t.course)} • Hạn: <strong class="text-bvuorange">${escapeHtml(t.deadline)}</strong></div>
+            </div>
+            <button onclick="markTaskDone('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+              Xong
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openCourseForm(courseId = null) {
+      const card = document.getElementById('course-form-card');
+      const titleEl = document.getElementById('course-form-title');
+      card.classList.remove('hidden');
+
+      if (courseId) {
+        const course = state.courses.find(c => c.id === courseId);
+        if (!course) return;
+        titleEl.textContent = 'Chỉnh sửa môn học';
+        document.getElementById('course-edit-id').value = course.id;
+        document.getElementById('course-name').value = course.name;
+        document.getElementById('course-desc').value = course.description || '';
+        document.getElementById('course-note').value = course.note || '';
+      } else {
+        titleEl.textContent = 'Thêm môn học mới';
+        document.getElementById('course-edit-id').value = '';
+        document.getElementById('course-form').reset();
+      }
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function closeCourseForm() {
+      document.getElementById('course-form-card').classList.add('hidden');
+      document.getElementById('course-form').reset();
+    }
+
+    function handleCourseSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('course-edit-id').value;
+      const name = document.getElementById('course-name').value.trim();
+      const description = document.getElementById('course-desc').value.trim();
+      const note = document.getElementById('course-note').value.trim();
+      if (!name) return;
+
+      if (editId) {
+        const idx = state.courses.findIndex(c => c.id === editId);
+        if (idx !== -1) {
+          state.courses[idx] = { ...state.courses[idx], name, description, note };
+          addHistory(`Cập nhật môn học: ${name}`);
+          showToast('Đã cập nhật môn học.');
+        }
+      } else {
+        state.courses.unshift({
+          id: 'course-' + Date.now(),
+          name,
+          description,
+          note
+        });
+        addHistory(`Thêm môn học mới: ${name}`);
+        showToast('Đã thêm môn học mới.');
+      }
+
+      saveState();
+      closeCourseForm();
+      refreshAllViews();
+    }
+
+    function deleteCourse(courseId) {
+      const course = state.courses.find(c => c.id === courseId);
+      if (!course) return;
+      state.courses = state.courses.filter(c => c.id !== courseId);
+      addHistory(`Xóa môn học: ${course.name}`);
+      saveState();
+      refreshAllViews();
+      showToast('Đã xóa môn học.');
+    }
+
+    function saveQuickCourseNote(courseId) {
+      const textarea = document.getElementById('quick-note-' + courseId);
+      if (!textarea) return;
+      const course = state.courses.find(c => c.id === courseId);
+      if (!course) return;
+      course.note = textarea.value;
+      saveState();
+      addHistory(`Lưu ghi chú môn ${course.name}`);
+      showToast('Đã lưu ghi chú môn học.');
+    }
+
+    function renderCourses() {
+      const list = document.getElementById('courses-list');
+      if (state.courses.length === 0) {
+        list.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">Chưa có môn học nào. Hãy bấm "+ Thêm môn học mới".</div>`;
+        return;
+      }
+
+      list.innerHTML = state.courses.map(c => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-lg font-extrabold text-navy">${escapeHtml(c.name)}</h3>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="openCourseForm('${c.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold">Sửa</button>
+                <button onclick="deleteCourse('${c.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">Xóa</button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(c.description || 'Chưa có mô tả cho môn học này.')}</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <label class="block text-xs font-bold text-navy">Ghi chú môn học:</label>
+            <textarea id="quick-note-${c.id}" rows="2" placeholder="Nhập ghi chú cho môn này..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-bvuorange outline-none text-xs sm:text-sm">${escapeHtml(c.note || '')}</textarea>
+            <button onclick="saveQuickCourseNote('${c.id}')" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold">
+              Lưu ghi chú
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      syncCourseSelectors();
+    }
+
+    function syncCourseSelectors() {
+      const filterSelect = document.getElementById('doc-filter-course');
+      const formSelect = document.getElementById('doc-course');
+      const datalist = document.getElementById('course-datalist');
+
+      const courseNames = state.courses.map(c => c.name);
+      if (!courseNames.includes('Công nghệ số')) courseNames.unshift('Công nghệ số');
+
+      const currentFilter = filterSelect.value || 'ALL';
+      filterSelect.innerHTML = `<option value="ALL">Tất cả môn học</option>` + courseNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      filterSelect.value = currentFilter;
+
+      formSelect.innerHTML = courseNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      datalist.innerHTML = courseNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+    }
+
+    function toggleDocForm(forceShow = null) {
+      const card = document.getElementById('doc-form-card');
+      const shouldShow = forceShow !== null ? forceShow : card.classList.contains('hidden');
+      card.classList.toggle('hidden', !shouldShow);
+    }
+
+    function handleFilePick(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const titleInput = document.getElementById('doc-title');
+      if (!titleInput.value.trim()) titleInput.value = file.name;
+
+      const lower = file.name.toLowerCase();
+      const typeSelect = document.getElementById('doc-type');
+      if (lower.endsWith('.pdf')) typeSelect.value = 'PDF';
+      else if (lower.endsWith('.doc') || lower.endsWith('.docx')) typeSelect.value = 'Word';
+      else if (lower.endsWith('.ppt') || lower.endsWith('.pptx')) typeSelect.value = 'PowerPoint';
+      else typeSelect.value = 'Ghi chú';
+
+      if (lower.endsWith('.txt') || lower.endsWith('.md')) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById('doc-content').value = ev.target.result.slice(0, 2000);
+        };
+        reader.readAsText(file);
+      } else {
+        const contentBox = document.getElementById('doc-content');
+        if (!contentBox.value.trim()) {
+          contentBox.value = `Tệp đã chọn từ thiết bị: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB). Bạn có thể bổ sung ghi chú tóm tắt tại đây.`;
+        }
+      }
+    }
+
+    function handleDocSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('doc-title').value.trim();
+      const course = document.getElementById('doc-course').value;
+      const type = document.getElementById('doc-type').value;
+      const rawContent = document.getElementById('doc-content').value.trim();
+
+      let url = '';
+      if (rawContent.startsWith('http://') || rawContent.startsWith('https://')) {
+        url = rawContent;
+      }
+
+      state.docs.unshift({
+        id: 'doc-' + Date.now(),
+        title,
+        course,
+        type,
+        content: rawContent || 'Tài liệu học tập được thêm vào thư viện BVU Learning.',
+        url
+      });
+
+      saveState();
+      addHistory(`Thêm tài liệu [${type}]: ${title}`);
+      document.getElementById('doc-form').reset();
+      toggleDocForm(false);
+      renderDocs();
+      renderHome();
+      showToast('Đã thêm tài liệu vào thư viện.');
+    }
+
+    function deleteDoc(docId) {
+      state.docs = state.docs.filter(d => d.id !== docId);
+      saveState();
+      renderDocs();
+      renderHome();
+      showToast('Đã xóa tài liệu.');
+    }
+
+    function openDocViewer(docId) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc) return;
+      document.getElementById('viewer-badge').textContent = `${doc.type} • ${doc.course}`;
+      document.getElementById('viewer-title').textContent = doc.title;
+      document.getElementById('viewer-body').textContent = doc.content;
+
+      const extLink = document.getElementById('viewer-ext-link');
+      if (doc.url) {
+        extLink.href = doc.url;
+        extLink.classList.remove('hidden');
+      } else {
+        extLink.classList.add('hidden');
+      }
+
+      document.getElementById('doc-viewer-modal').classList.remove('hidden');
+      addHistory(`Mở xem tài liệu: ${doc.title}`);
+    }
+
+    function closeDocViewer() {
+      document.getElementById('doc-viewer-modal').classList.add('hidden');
+    }
+
+    function downloadDocNote(docId) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc) return;
+      const text = `Tài liệu: ${doc.title}\nMôn học: ${doc.course}\nLoại: ${doc.type}\n\n${doc.content}`;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${doc.title.replace(/[^a-zA-Z0-9\u00C0-\u1EF9 ]/g, '_')}.txt`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast('Đã tải bản lưu tài liệu về máy.');
+    }
+
+    function renderDocs() {
+      const q = (document.getElementById('doc-search').value || '').toLowerCase().trim();
+      const courseFilter = document.getElementById('doc-filter-course').value || 'ALL';
+      const list = document.getElementById('docs-list');
+
+      const filtered = state.docs.filter(d => {
+        const matchCourse = courseFilter === 'ALL' || d.course === courseFilter;
+        const matchQuery = !q || d.title.toLowerCase().includes(q) || d.type.toLowerCase().includes(q) || d.course.toLowerCase().includes(q);
+        return matchCourse && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">Không tìm thấy tài liệu phù hợp.</div>`;
+        return;
+      }
+
+      const typeBadgeColor = {
+        'PDF': 'bg-red-100 text-red-700',
+        'Word': 'bg-blue-100 text-blue-700',
+        'PowerPoint': 'bg-orange-100 text-orange-700',
+        'Ghi chú': 'bg-emerald-100 text-emerald-700'
+      };
+
+      list.innerHTML = filtered.map(d => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${typeBadgeColor[d.type] || 'bg-slate-100 text-slate-700'}">${escapeHtml(d.type)}</span>
+              <span class="text-xs font-semibold text-slate-500">${escapeHtml(d.course)}</span>
+            </div>
+            <h3 class="text-base font-bold text-navy">${escapeHtml(d.title)}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 line-clamp-2">${escapeHtml(d.content)}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+            <button onclick="openDocViewer('${d.id}')" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold">Mở xem</button>
+            <button onclick="downloadDocNote('${d.id}')" class="px-3.5 py-2 rounded-xl bg-bvuorange-light hover:bg-orange-100 text-bvuorange text-xs font-bold">Tải về</button>
+            <button onclick="deleteDoc('${d.id}')" class="ml-auto px-3 py-2 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleTaskForm(forceShow = null) {
+      const card = document.getElementById('task-form-card');
+      const shouldShow = forceShow !== null ? forceShow : card.classList.contains('hidden');
+      card.classList.toggle('hidden', !shouldShow);
+      if (shouldShow && !document.getElementById('task-deadline').value) {
+        document.getElementById('task-deadline').value = new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
+      }
+    }
+
+    function setTaskFilter(filterName) {
+      state.taskFilter = filterName;
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        const active = btn.id === 'filter-task-' + filterName;
+        btn.className = `task-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm shrink-0 transition ${
+          active ? 'font-bold bg-navy text-white' : 'font-semibold bg-white text-slate-700 border border-slate-200'
+        }`;
+      });
+      renderTasks();
+    }
+
+    function handleTaskSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('task-title').value.trim();
+      const course = document.getElementById('task-course').value.trim();
+      const deadline = document.getElementById('task-deadline').value;
+      const status = document.getElementById('task-status').value;
+      const note = document.getElementById('task-note').value.trim();
+
+      state.tasks.push({
+        id: 'task-' + Date.now(),
+        title,
+        course,
+        deadline,
+        status,
+        note
+      });
+
+      saveState();
+      addHistory(`Thêm bài tập: ${title} (Hạn: ${deadline})`);
+      document.getElementById('task-form').reset();
+      toggleTaskForm(false);
+      refreshAllViews();
+      showToast('Đã thêm bài tập mới.');
+    }
+
+    function updateTaskStatus(taskId, newStatus) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.status = newStatus;
+      saveState();
+      addHistory(`Cập nhật bài tập "${task.title}" → ${newStatus}`);
+      refreshAllViews();
+      showToast(`Trạng thái: ${newStatus}`);
+    }
+
+    function markTaskDone(taskId) {
+      updateTaskStatus(taskId, 'Đã hoàn thành');
+    }
+
+    function deleteTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      refreshAllViews();
+      showToast('Đã xóa bài tập.');
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasks-list');
+      const sorted = [...state.tasks].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+      const filtered = state.taskFilter === 'ALL' ? sorted : sorted.filter(t => t.status === state.taskFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">Không có bài tập nào trong mục này.</div>`;
+        return;
+      }
+
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      list.innerHTML = filtered.map(t => {
+        const isDone = t.status === 'Đã hoàn thành';
+        const isOverdue = !isDone && t.deadline < todayStr;
+        const isDueSoon = !isDone && !isOverdue && t.deadline <= new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0];
+
+        let badgeStyle = 'bg-slate-100 text-slate-700';
+        if (isDone) badgeStyle = 'bg-emerald-100 text-emerald-700';
+        else if (isOverdue) badgeStyle = 'bg-red-100 text-red-700';
+        else if (isDueSoon) badgeStyle = 'bg-bvuorange-light text-bvuorange';
+
+        return `
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg ${badgeStyle}">${escapeHtml(t.status)}</span>
+                <span class="text-xs font-semibold text-navy bg-slate-100 px-2.5 py-0.5 rounded-lg">${escapeHtml(t.course)}</span>
+                <span class="text-xs font-bold ${isOverdue ? 'text-red-600' : 'text-bvuorange'}">📅 Hạn nộp: ${escapeHtml(t.deadline)}</span>
+              </div>
+              <h3 class="text-base font-bold text-navy ${isDone ? 'line-through text-slate-400' : ''}">${escapeHtml(t.title)}</h3>
+              ${t.note ? `<p class="text-xs text-slate-600">${escapeHtml(t.note)}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select onchange="updateTaskStatus('${t.id}', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white outline-none">
+                <option value="Chưa làm" ${t.status === 'Chưa làm' ? 'selected' : ''}>Chưa làm</option>
+                <option value="Đang làm" ${t.status === 'Đang làm' ? 'selected' : ''}>Đang làm</option>
+                <option value="Đã hoàn thành" ${t.status === 'Đã hoàn thành' ? 'selected' : ''}>Đã hoàn thành</option>
+              </select>
+              ${!isDone ? `<button onclick="markTaskDone('${t.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✓ Hoàn thành</button>` : ''}
+              <button onclick="deleteTask('${t.id}')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const AI_MODES = [
+      { id: 'explain', label: 'Giải thích đơn giản' },
+      { id: 'steps', label: 'Hướng dẫn từng bước' },
+      { id: 'example', label: 'Ví dụ thực tế' },
+      { id: 'mcq', label: 'Tạo câu hỏi trắc nghiệm' },
+      { id: 'flashcard', label: 'Tạo Flashcard' },
+      { id: 'socratic', label: 'Gợi ý tự suy nghĩ' }
+    ];
+
+    function renderAiModes() {
+      const box = document.getElementById('ai-mode-buttons');
+      box.innerHTML = AI_MODES.map(m => {
+        const active = state.aiMode === m.id;
+        return `
+          <button type="button" onclick="setAiMode('${m.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm transition ${
+            active ? 'bg-navy text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200'
+          }">
+            ${m.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setAiMode(modeId) {
+      state.aiMode = modeId;
+      renderAiModes();
+    }
+
+    function initAiChat() {
+      const chatBox = document.getElementById('ai-chat-box');
+      if (chatBox.children.length === 0) {
+        appendAiMessage('ai',
+          'Xin chào! Mình là trợ lý hỗ trợ học tập của BVU Learning.\n' +
+          'Hãy chọn chế độ phía trên và nhập chủ đề bạn đang học (ví dụ: "Chuyển đổi số", "Lưu trữ đám mây", "Mật khẩu an toàn"). Mình sẽ gợi ý cách hiểu dễ dàng và khuyến khích bạn tự suy nghĩ trước khi xem đáp án!'
+        );
+      }
+    }
+
+    function appendAiMessage(sender, text) {
+      const chatBox = document.getElementById('ai-chat-box');
+      const isUser = sender === 'user';
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+      wrapper.innerHTML = `
+        <div class="max-w-[88%] sm:max-w-[78%] px-4 py-3 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed ${
+          isUser
+            ? 'bg-bvuorange text-white font-medium rounded-br-sm'
+            : 'bg-white text-navy border border-slate-200 shadow-sm rounded-bl-sm'
+        }">${escapeHtml(text)}</div>
+      `;
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function generateGuidedAiResponse(topic, mode) {
+      const t = topic.trim();
+      switch (mode) {
+        case 'steps':
+          return `🧭 Hướng dẫn tiếp cận từng bước cho chủ đề "${t}" (Chế độ hướng dẫn nội bộ):\n` +
+            `1. Xác định khái niệm cốt lõi: "${t}" là gì và giải quyết vấn đề nào?\n` +
+            `2. Tự trả lời: Nếu phải giải thích cho một người bạn chưa biết gì trong 30 giây, bạn sẽ nói gì?\n` +
+            `3. Tìm 1 tình huống thực tế và kiểm tra lại bằng cách tự làm 2 câu hỏi ôn tập.`;
+        case 'example':
+          return `🌍 Gợi ý ví dụ thực tế cho "${t}":\n` +
+            `Hãy liên tưởng "${t}" với các hoạt động quen thuộc của sinh viên như đăng ký học phần trực tuyến, lưu bài tập trên đám mây hoặc bảo mật tài khoản cá nhân.\n` +
+            `👉 Câu hỏi tự suy nghĩ: Điểm tiện lợi nhất và rủi ro có thể gặp trong tình huống đó là gì?`;
+        case 'mcq':
+          return `❓ Mẫu khung câu hỏi trắc nghiệm về "${t}" để bạn tự luyện:\n` +
+            `Câu hỏi: Đặc điểm quan trọng nhất khi tìm hiểu về "${t}" trong học tập và đời sống hiện nay là gì?\n` +
+            `A. Chỉ áp dụng cho chuyên gia lập trình\n` +
+            `B. Giúp tối ưu hiệu quả, tăng khả năng kết nối và cần tuân thủ an toàn thông tin\n` +
+            `C. Không cần cập nhật kiến thức mới\n` +
+            `D. Chỉ dùng khi không có internet\n` +
+            `👉 Hãy chọn đáp án bạn cho là đúng trước khi đối chiếu với giáo trình!`;
+        case 'flashcard':
+          return `🃏 Flashcard ôn tập cho "${t}":\n` +
+            `• Mặt trước: ${t} là gì? Nêu từ khóa quan trọng nhất.\n` +
+            `• Mặt sau: [Hãy tự ghi lại định nghĩa ngắn gọn theo cách hiểu của bạn và kiểm tra lại trong tài liệu môn học]`;
+        case 'socratic':
+          return `💡 Gợi ý tự suy nghĩ (Socratic) về "${t}":\n` +
+            `- Tại sao nội dung "${t}" lại xuất hiện trong chương trình Công nghệ số của sinh viên năm nhất?\n` +
+            `- Nếu thiếu yếu tố này, điều gì sẽ xảy ra?\n` +
+            `Hãy thử viết 2-3 câu trả lời của riêng bạn trước nhé!`;
+        default:
+          return `📘 Giải thích định hướng đơn giản về "${t}" (Chế độ hướng dẫn nội bộ):\n` +
+            `Để nắm vững "${t}", bạn nên bắt đầu từ định nghĩa đơn giản nhất, sau đó gắn với ví dụ cụ thể và tự tóm tắt bằng lời của mình.\n` +
+            `👉 Trước khi xem lời giải chi tiết, bạn đang hiểu khái niệm này theo hướng nào?`;
+      }
+    }
+
+    function handleAiSend(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-input');
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      appendAiMessage('user', userText);
+      const reply = generateGuidedAiResponse(userText, state.aiMode);
+      appendAiMessage('ai', reply);
+      addHistory(`Trao đổi với Gia sư AI về: ${userText}`);
+      input.value = '';
+    }
+
+    let pomoSeconds = 25 * 60;
+    let pomoMode = 'focus';
+    let pomoInterval = null;
+
+    function updatePomoDisplay() {
+      const mins = Math.floor(pomoSeconds / 60);
+      const secs = pomoSeconds % 60;
+      document.getElementById('pomo-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function setPomodoroMode(mode) {
+      pausePomodoro();
+      pomoMode = mode;
+      pomoSeconds = mode === 'focus' ? 25 * 60 : 5 * 60;
+      document.getElementById('pomo-label').textContent =
+        mode === 'focus' ? 'Phiên tập trung học tập (25 phút)' : 'Thời gian nghỉ ngắn (5 phút)';
+      document.getElementById('pomo-mode-focus').className =
+        `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm ${mode === 'focus' ? 'font-bold bg-bvuorange text-white' : 'font-semibold bg-slate-100 text-slate-700'}`;
+      document.getElementById('pomo-mode-break').className =
+        `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm ${mode === 'break' ? 'font-bold bg-emerald-600 text-white' : 'font-semibold bg-slate-100 text-slate-700'}`;
+      updatePomoDisplay();
+    }
+
+    function startPomodoro() {
+      if (pomoInterval) return;
+      addHistory(`Bắt đầu đồng hồ Pomodoro (${pomoMode === 'focus' ? 'Học 25 phút' : 'Nghỉ 5 phút'})`);
+      showToast('Đồng hồ Pomodoro đã bắt đầu chạy.');
+      pomoInterval = setInterval(() => {
+        if (pomoSeconds > 0) {
+          pomoSeconds--;
+          updatePomoDisplay();
+        } else {
+          pausePomodoro();
+          if (pomoMode === 'focus') {
+            showToast('Hết 25 phút học tập! Chuyển sang nghỉ 5 phút nhé.');
+            setPomodoroMode('break');
+          } else {
+            showToast('Hết 5 phút nghỉ ngơi! Sẵn sàng cho phiên học mới.');
+            setPomodoroMode('focus');
+          }
+        }
+      }, 1000);
+    }
+
+    function pausePomodoro() {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+      }
+    }
+
+    function resetPomodoro() {
+      pausePomodoro();
+      pomoSeconds = pomoMode === 'focus' ? 25 * 60 : 5 * 60;
+      updatePomoDisplay();
+      showToast('Đã đặt lại đồng hồ Pomodoro.');
+    }
+
+    const RECALL_CARDS = [
+      {
+        q: 'Nêu 3 lợi ích cơ bản của việc ứng dụng công nghệ số trong học tập đại học.',
+        a: '1. Truy cập tài liệu và học liệu nhanh chóng; 2. Hỗ trợ ghi chú, lập kế hoạch và ôn tập thông minh; 3. Tăng khả năng trao đổi, làm việc nhóm và tự học.'
+      },
+      {
+        q: 'Vì sao sinh viên cần bật xác thực hai lớp (2FA) cho tài khoản email và học tập?',
+        a: 'Xác thực hai lớp bổ sung thêm một lớp bảo vệ ngoài mật khẩu, giúp giảm nguy cơ bị chiếm đoạt tài khoản dù mật khẩu bị lộ.'
+      },
+      {
+        q: 'Phân biệt ngắn gọn giữa dữ liệu (Data) và thông tin (Information).',
+        a: 'Dữ liệu là các con số, ký hiệu, sự kiện thô chưa qua xử lý; thông tin là dữ liệu đã được tổ chức, phân tích và có ý nghĩa phục vụ hiểu biết hoặc ra quyết định.'
+      }
+    ];
+    let recallIndex = 0;
+
+    function renderRecallCard() {
+      const item = RECALL_CARDS[recallIndex];
+      document.getElementById('recall-question').textContent = item.q;
+      const solBox = document.getElementById('recall-solution-box');
+      solBox.classList.add('hidden');
+      solBox.textContent = 'Đáp án gợi ý: ' + item.a;
+    }
+
+    function toggleRecallAnswer() {
+      document.getElementById('recall-solution-box').classList.toggle('hidden');
+    }
+
+    function nextRecallQuestion() {
+      recallIndex = (recallIndex + 1) % RECALL_CARDS.length;
+      document.getElementById('recall-answer-input').value = '';
+      renderRecallCard();
+    }
+
+    const SOCRATIC_TOPICS = [
+      {
+        prompt: 'Giả sử bạn nhận được một đường link lạ tự xưng là thông báo điểm thi. Theo bạn, bước đầu tiên cần làm là gì?',
+        hint: 'Gợi ý: Đừng vội đăng nhập tài khoản. Hãy kiểm tra nguồn gửi, địa chỉ tên miền và xác minh qua kênh chính thống của trường.'
+      },
+      {
+        prompt: 'Tại sao đọc đi đọc lại một đoạn văn dài đôi khi vẫn khiến bạn quên nhanh khi làm bài kiểm tra?',
+        hint: 'Gợi ý: Đọc thụ động dễ tạo cảm giác quen mặt chữ hơn là hiểu sâu. Hãy thử gấp tài liệu và tự viết lại ý chính.'
+      }
+    ];
+    let socraticIndex = 0;
+
+    function renderSocratic() {
+      const item = SOCRATIC_TOPICS[socraticIndex];
+      document.getElementById('socratic-prompt').textContent = item.prompt;
+      const hintBox = document.getElementById('socratic-hint-box');
+      hintBox.classList.add('hidden');
+      hintBox.textContent = item.hint;
+    }
+
+    function showSocraticHint() {
+      document.getElementById('socratic-hint-box').classList.remove('hidden');
+    }
+
+    function nextSocraticTopic() {
+      socraticIndex = (socraticIndex + 1) % SOCRATIC_TOPICS.length;
+      document.getElementById('socratic-user-input').value = '';
+      renderSocratic();
+    }
+
+    function handleSrAdd(e) {
+      e.preventDefault();
+      const input = document.getElementById('sr-topic-input');
+      const topic = input.value.trim();
+      if (!topic) return;
+
+      state.sr.unshift({
+        id: 'sr-' + Date.now(),
+        topic,
+        days: [
+          { day: 1, done: false },
+          { day: 3, done: false },
+          { day: 7, done: false },
+          { day: 14, done: false }
+        ]
+      });
+      saveState();
+      addHistory(`Tạo lịch lặp lại ngắt quãng cho: ${topic}`);
+      input.value = '';
+      renderSrList();
+      showToast('Đã tạo lịch ôn tập 1 - 3 - 7 - 14 ngày.');
+    }
+
+    function toggleSrDay(srId, dayNum) {
+      const item = state.sr.find(s => s.id === srId);
+      if (!item) return;
+      const d = item.days.find(x => x.day === dayNum);
+      if (!d) return;
+      d.done = !d.done;
+      saveState();
+      addHistory(`Đánh dấu ${d.done ? 'đã nhớ' : 'chưa nhớ'} mốc ngày ${dayNum} ("${item.topic}")`);
+      renderSrList();
+    }
+
+    function deleteSr(srId) {
+      state.sr = state.sr.filter(s => s.id !== srId);
+      saveState();
+      renderSrList();
+    }
+
+    function renderSrList() {
+      const list = document.getElementById('sr-list');
+      if (state.sr.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-500 text-center py-3">Chưa có mục ôn tập ngắt quãng nào.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.sr.map(item => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-navy text-sm">${escapeHtml(item.topic)}</span>
+            <button onclick="deleteSr('${item.id}')" class="text-xs font-bold text-red-600 hover:underline">Xóa</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${item.days.map(d => `
+              <button type="button" onclick="toggleSrDay('${item.id}', ${d.day})" class="p-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-between ${
+                d.done
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-slate-700 border-slate-300 hover:border-bvuorange'
+              }">
+                <span>Ngày ${d.day}</span>
+                <span>${d.done ? '✓ Đã nhớ' : 'Chưa nhớ'}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleChatPdfFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('chatpdf-file-info').textContent =
+        `Đã chọn tệp "${file.name}". Hãy bấm nút bên dưới để mở ChatPDF và tải tệp này lên.`;
+    }
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        q: 'Câu 1: Chuyển đổi số trong giáo dục và đời sống chủ yếu hướng tới mục tiêu nào?',
+        options: [
+          'Chỉ mua thêm nhiều máy tính mới mà không thay đổi cách làm',
+          'Ứng dụng công nghệ số và dữ liệu để nâng cao hiệu quả, chất lượng và trải nghiệm',
+          'Loại bỏ hoàn toàn tương tác giữa giảng viên và sinh viên',
+          'Chỉ áp dụng cho ngành Công nghệ thông tin'
+        ],
+        correct: 1,
+        explain: 'Chuyển đổi số là quá trình sử dụng công nghệ số và dữ liệu để đổi mới cách thức vận hành, nâng cao hiệu quả và giá trị.'
+      },
+      {
+        id: 'q2',
+        q: 'Câu 2: Đặc trưng nào thường gắn liền với Dữ liệu lớn (Big Data)?',
+        options: [
+          'Khối lượng lớn, tốc độ tạo ra nhanh và đa dạng kiểu dữ liệu',
+          'Chỉ gồm các tệp văn bản dưới 1KB',
+          'Chỉ lưu trữ được trên đĩa mềm cũ',
+          'Không thể phân tích được bằng máy tính'
+        ],
+        correct: 0,
+        explain: 'Big Data nổi bật với khối lượng lớn (Volume), tốc độ cao (Velocity) và sự đa dạng (Variety) của dữ liệu.'
+      },
+      {
+        id: 'q3',
+        q: 'Câu 3: Đâu là cách đặt mật khẩu an toàn nhất cho tài khoản học tập?',
+        options: [
+          'Dùng ngày sinh của bản thân (ví dụ: 01012008)',
+          'Dùng mật khẩu giống nhau cho mọi website',
+          'Kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt, đủ độ dài và bật xác thực 2 lớp',
+          'Ghi mật khẩu công khai trên trang cá nhân'
+        ],
+        correct: 2,
+        explain: 'Mật khẩu mạnh kết hợp đa dạng ký tự và xác thực hai lớp giúp bảo vệ tài khoản trước các hình thức dò mật khẩu.'
+      },
+      {
+        id: 'q4',
+        q: 'Câu 4: Điện toán đám mây (Cloud Computing) mang lại lợi ích gì cho sinh viên?',
+        options: [
+          'Truy cập tài liệu và công cụ học tập từ nhiều thiết bị qua internet',
+          'Làm mất dữ liệu mỗi khi tắt trình duyệt',
+          'Bắt buộc phải cắm ổ cứng vật lý mới mở được file',
+          'Chỉ hoạt động khi không có kết nối mạng'
+        ],
+        correct: 0,
+        explain: 'Điện toán đám mây cho phép lưu trữ và sử dụng tài nguyên, ứng dụng qua mạng internet linh hoạt trên nhiều thiết bị.'
+      },
+      {
+        id: 'q5',
+        q: 'Câu 5: Khi sử dụng thông tin tìm kiếm trên mạng cho bài tập môn Công nghệ số, sinh viên cần làm gì?',
+        options: [
+          'Sao chép nguyên văn mà không kiểm chứng nguồn',
+          'Kiểm tra độ tin cậy của nguồn, hiểu bản chất và trích dẫn/trình bày trung thực',
+          'Tin mọi thông tin không có tác giả hoặc nguồn rõ ràng',
+          'Bỏ qua yêu cầu của đề bài'
+        ],
+        correct: 1,
+        explain: 'Kiểm chứng nguồn tin, hiểu đúng nội dung và trung thực học thuật là kỹ năng số thiết yếu của sinh viên đại học.'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = QUIZ_QUESTIONS.map((item, idx) => {
+        const chosen = state.quizAnswers[item.id];
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="font-bold text-navy text-sm sm:text-base">${escapeHtml(item.q)}</div>
+            <div class="space-y-2">
+              ${item.options.map((opt, optIdx) => {
+                const isSelected = chosen === optIdx;
+                return `
+                  <button type="button" onclick="selectQuizOption('${item.id}', ${optIdx})" class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-start gap-3 ${
+                    isSelected
+                      ? 'bg-bvuorange-light border-bvuorange text-navy font-bold'
+                      : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                  }">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                      isSelected ? 'bg-bvuorange text-white' : 'bg-white border border-slate-300 text-navy'
+                    }">${['A', 'B', 'C', 'D'][optIdx]}</span>
+                    <span>${escapeHtml(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div id="quiz-explain-${idx}" class="hidden p-3.5 rounded-xl text-xs sm:text-sm"></div>
+          </div>
+        `;
+      }).join('');
+
+      updateQuizProgressText();
+    }
+
+    function selectQuizOption(qId, optIdx) {
+      state.quizAnswers[qId] = optIdx;
+      renderQuiz();
+    }
+
+    function updateQuizProgressText() {
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      document.getElementById('quiz-progress-text').textContent =
+        `Đã chọn: ${answeredCount} / ${QUIZ_QUESTIONS.length} câu hỏi`;
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        const chosen = state.quizAnswers[item.id];
+        const explainEl = document.getElementById('quiz-explain-' + idx);
+        explainEl.classList.remove('hidden');
+
+        if (chosen === item.correct) {
+          score++;
+          explainEl.className = 'p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-50 border border-emerald-200 text-emerald-900';
+          explainEl.innerHTML = `<strong>✓ Chính xác!</strong> ${escapeHtml(item.explain)}`;
+        } else {
+          const rightLetter = ['A', 'B', 'C', 'D'][item.correct];
+          explainEl.className = 'p-3.5 rounded-xl text-xs sm:text-sm bg-red-50 border border-red-200 text-red-900';
+          explainEl.innerHTML = `<strong>✗ Chưa đúng (Đáp án đúng: ${rightLetter}).</strong> ${escapeHtml(item.explain)}`;
+        }
+      });
+
+      const resultCard = document.getElementById('quiz-result-card');
+      resultCard.classList.remove('hidden');
+      const percent = Math.round((score / QUIZ_QUESTIONS.length) * 100);
+      resultCard.innerHTML = `
+        <div class="text-xs font-bold uppercase text-bvuorange">Kết quả bài kiểm tra Công nghệ số</div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-navy">Đúng ${score} / ${QUIZ_QUESTIONS.length} câu (${percent}%)</div>
+        <p class="text-sm text-slate-600">Xem giải thích chi tiết ở từng câu hỏi phía trên hoặc bấm "Làm lại bài kiểm tra" để luyện tập thêm.</p>
+      `;
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      addHistory(`Nộp bài kiểm tra Công nghệ số: đạt ${score}/${QUIZ_QUESTIONS.length} câu đúng`);
+      showToast(`Bạn trả lời đúng ${score}/${QUIZ_QUESTIONS.length} câu.`);
+    }
+
+    function resetQuiz() {
+      state.quizAnswers = {};
+      document.getElementById('quiz-result-card').classList.add('hidden');
+      renderQuiz();
+      showToast('Đã làm mới bài kiểm tra.');
+    }
+
+    function renderProgress() {
+      const totalCourses = state.courses.length;
+      const totalTasks = state.tasks.length;
+      const doneTasks = state.tasks.filter(t => t.status === 'Đã hoàn thành').length;
+      const undoneTasks = totalTasks - doneTasks;
+      const rate = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      document.getElementById('prog-total-courses').textContent = totalCourses;
+      document.getElementById('prog-total-tasks').textContent = totalTasks;
+      document.getElementById('prog-done-tasks').textContent = doneTasks;
+      document.getElementById('prog-undone-tasks').textContent = undoneTasks;
+      document.getElementById('prog-rate').textContent = rate + '%';
+      document.getElementById('prog-bar-label').textContent = rate + '%';
+      document.getElementById('prog-bar-fill').style.width = rate + '%';
+
+      const histList = document.getElementById('study-history-list');
+      if (state.history.length === 0) {
+        histList.innerHTML = `<p class="text-sm text-slate-500">Chưa có lịch sử hoạt động.</p>`;
+      } else {
+        histList.innerHTML = state.history.map(h => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm">
+            <span class="font-medium text-navy">${escapeHtml(h.action)}</span>
+            <span class="text-xs text-slate-500 shrink-0">${escapeHtml(h.time)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function handleForumPost(e) {
+      e.preventDefault();
+      const author = document.getElementById('forum-author').value.trim();
+      const tag = document.getElementById('forum-tag').value;
+      const content = document.getElementById('forum-content').value.trim();
+      if (!author || !content) return;
+
+      state.forum.unshift({
+        id: 'f-' + Date.now(),
+        author,
+        tag,
+        content,
+        time: new Date().toLocaleDateString('vi-VN'),
+        comments: []
+      });
+
+      saveState();
+      addHistory(`Đăng bài tại Góc trao đổi: ${tag}`);
+      document.getElementById('forum-form').reset();
+      renderForum();
+      showToast('Đã đăng bài viết (lưu cục bộ trên trình duyệt).');
+    }
+
+    function handleAddComment(e, postId) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input-' + postId);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = state.forum.find(p => p.id === postId);
+      if (!post) return;
+      post.comments.push({
+        author: 'Bạn (Sinh viên BVU)',
+        text
+      });
+
+      saveState();
+      input.value = '';
+      renderForum();
+      showToast('Đã thêm bình luận.');
+    }
+
+    function renderForum() {
+      const list = document.getElementById('forum-list');
+      list.innerHTML = state.forum.map(post => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-navy text-sm">${escapeHtml(post.author)}</span>
+              <span class="text-xs text-slate-400 ml-2">${escapeHtml(post.time)}</span>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-bvuorange-light text-bvuorange">${escapeHtml(post.tag)}</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(post.content)}</p>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            ${(post.comments || []).map(c => `
+              <div class="p-2.5 rounded-xl bg-slate-50 text-xs text-slate-700">
+                <strong class="text-navy">${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}
+              </div>
+            `).join('')}
+            <form onsubmit="handleAddComment(event, '${post.id}')" class="flex gap-2 pt-1">
+              <input id="comment-input-${post.id}" type="text" required placeholder="Viết bình luận trao đổi..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-bvuorange" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold shrink-0">Gửi</button>
+            </form>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function refreshAllViews() {
+      renderHome();
+      renderCourses();
+      renderDocs();
+      renderTasks();
+      renderProgress();
+      renderSrList();
+      renderForum();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderNav();
+      renderAiModes();
+      initAiChat();
+      updatePomoDisplay();
+      renderRecallCard();
+      renderSocratic();
+      renderQuiz();
+      refreshAllViews();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
