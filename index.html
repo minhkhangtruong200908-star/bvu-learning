@@ -371,15 +371,12 @@
           </div>
         </div>
 
-        <div class="mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-1.5">
+        <div class="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950 space-y-1.5">
           <p class="font-bold flex items-center gap-1.5">
-            <span>ℹ️</span> Lưu ý quan trọng về kết nối AI thật:
+            <span>✅</span> Kết nối AI thật qua Cloudflare Worker:
           </p>
           <p>
-            Hiện tại hệ thống đang chạy ở <strong>Chế độ hướng dẫn học tập nội bộ</strong> (chưa gắn API Key trực tiếp trong trình duyệt để đảm bảo an toàn bảo mật). Khi bạn nhập câu hỏi, Gia sư AI sẽ đưa ra gợi ý tư duy, ví dụ thực tế, câu hỏi ôn tập hoặc cấu trúc flashcard để bạn tự thực hành trước.
-          </p>
-          <p class="text-xs text-amber-800">
-            <strong>Hướng dẫn tích hợp API thật (khi triển khai):</strong> Tạo backend trung gian (Node.js / Python / Cloudflare Worker) lưu biến môi trường API Key ở phía máy chủ, sau đó gọi hàm <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">fetch('/api/ai-tutor')</code> từ giao diện này thay vì đặt API Key trực tiếp vào mã nguồn HTML/JS phía trình duyệt.
+            Hệ thống đã được cấu hình gọi tới <strong>Cloudflare Worker</strong> trung gian để giữ bảo mật API Key trên máy chủ. Nếu bạn chưa dán link Worker của mình vào biến <code class="bg-emerald-100 px-1.5 py-0.5 rounded font-mono">WORKER_URL</code> hoặc mạng gặp sự cố, hệ thống sẽ tự động chuyển sang <strong>Chế độ hướng dẫn học tập nội bộ</strong> để bạn vẫn luyện tập được.
           </p>
         </div>
       </div>
@@ -394,7 +391,7 @@
 
         <form id="ai-chat-form" onsubmit="handleAiSend(event)" class="flex flex-col sm:flex-row gap-2.5">
           <input id="ai-input" type="text" required placeholder="Nhập chủ đề hoặc câu hỏi (VD: Điện toán đám mây là gì?)" class="flex-1 px-4 py-3.5 rounded-xl border border-slate-300 focus:border-bvuorange focus:ring-2 focus:ring-orange-200 outline-none text-sm" />
-          <button type="submit" class="bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white font-bold px-6 py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+          <button id="ai-submit-btn" type="submit" class="bg-bvuorange hover:bg-bvuorange-dark active:scale-95 text-white font-bold px-6 py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
             <span>Gửi câu hỏi</span>
           </button>
         </form>
@@ -659,6 +656,9 @@
   </div>
 
   <script>
+    // DÁN LINK CLOUDFLARE WORKER CỦA BẠN VÀO ĐÂY:
+    const WORKER_URL = "https://bvu-ai-tutor.ten-cua-ban.workers.dev";
+
     const NAV_ITEMS = [
       { id: 'home', label: 'Trang chủ', short: 'Trang chủ', icon: '🏠', desc: 'Tổng quan, nhắc deadline & bắt đầu học' },
       { id: 'courses', label: 'Môn học', short: 'Môn học', icon: '📚', desc: 'Quản lý môn học & ghi chú cá nhân' },
@@ -1355,16 +1355,17 @@
       const chatBox = document.getElementById('ai-chat-box');
       if (chatBox.children.length === 0) {
         appendAiMessage('ai',
-          'Xin chào! Mình là trợ lý hỗ trợ học tập của BVU Learning.\n' +
-          'Hãy chọn chế độ phía trên và nhập chủ đề bạn đang học (ví dụ: "Chuyển đổi số", "Lưu trữ đám mây", "Mật khẩu an toàn"). Mình sẽ gợi ý cách hiểu dễ dàng và khuyến khích bạn tự suy nghĩ trước khi xem đáp án!'
+          'Xin chào! Mình là Gia sư AI của BVU Learning hỗ trợ tân sinh viên ĐH Bà Rịa – Vũng Tàu.\n' +
+          'Hãy chọn chế độ phía trên và nhập câu hỏi hoặc chủ đề bạn đang học (ví dụ: "Chuyển đổi số", "Lưu trữ đám mây", "Mật khẩu an toàn").'
         );
       }
     }
 
-    function appendAiMessage(sender, text) {
+    function appendAiMessage(sender, text, id = null) {
       const chatBox = document.getElementById('ai-chat-box');
       const isUser = sender === 'user';
       const wrapper = document.createElement('div');
+      if (id) wrapper.id = id;
       wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
       wrapper.innerHTML = `
         <div class="max-w-[88%] sm:max-w-[78%] px-4 py-3 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed ${
@@ -1375,6 +1376,7 @@
       `;
       chatBox.appendChild(wrapper);
       chatBox.scrollTop = chatBox.scrollHeight;
+      return wrapper;
     }
 
     function generateGuidedAiResponse(topic, mode) {
@@ -1413,17 +1415,59 @@
       }
     }
 
-    function handleAiSend(e) {
+    async function callRealAiWorker(question, modeObj) {
+      if (!WORKER_URL || WORKER_URL.includes('ten-cua-ban')) {
+        throw new Error('Chưa cấu hình WORKER_URL');
+      }
+      const response = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question,
+          mode: modeObj ? modeObj.label : state.aiMode
+        })
+      });
+      if (!response.ok) {
+        throw new Error('Lỗi phản hồi từ máy chủ AI (' + response.status + ')');
+      }
+      const data = await response.json();
+      if (!data || !data.reply) {
+        throw new Error('Dữ liệu trả về từ AI không hợp lệ');
+      }
+      return data.reply;
+    }
+
+    async function handleAiSend(e) {
       e.preventDefault();
       const input = document.getElementById('ai-input');
+      const submitBtn = document.getElementById('ai-submit-btn');
       const userText = input.value.trim();
       if (!userText) return;
 
+      const modeObj = AI_MODES.find(m => m.id === state.aiMode);
       appendAiMessage('user', userText);
-      const reply = generateGuidedAiResponse(userText, state.aiMode);
-      appendAiMessage('ai', reply);
-      addHistory(`Trao đổi với Gia sư AI về: ${userText}`);
       input.value = '';
+      input.disabled = true;
+      submitBtn.disabled = true;
+
+      const loadingId = 'ai-loading-' + Date.now();
+      const loadingEl = appendAiMessage('ai', '⏳ Gia sư AI đang suy nghĩ...', loadingId);
+
+      try {
+        const realReply = await callRealAiWorker(userText, modeObj);
+        loadingEl.remove();
+        appendAiMessage('ai', realReply);
+        addHistory(`Hỏi Gia sư AI (API thật): ${userText}`);
+      } catch (err) {
+        loadingEl.remove();
+        const fallbackReply = generateGuidedAiResponse(userText, state.aiMode);
+        appendAiMessage('ai', fallbackReply);
+        addHistory(`Trao đổi với Gia sư AI (chế độ nội bộ): ${userText}`);
+      } finally {
+        input.disabled = false;
+        submitBtn.disabled = false;
+        input.focus();
+      }
     }
 
     let pomoSeconds = 25 * 60;
