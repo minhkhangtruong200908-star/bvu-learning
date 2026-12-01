@@ -1513,7 +1513,9 @@
            }).join('');
        }
 
-       // --- 7. GIA SƯ AI (TÍCH HỢP GEMINI API THỰC TẾ - ĐÃ SỬA LỖI MODEL & KEY) ---
+       // --- 7. GIA SƯ AI (TÍCH HỢP GEMINI 3.8 FLASH & TỰ ĐỘNG FALLBACK MODEL) ---
+       const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3-flash-preview'];
+
        function updateAiStatusBadge() {
            const badge = document.getElementById('ai-status-badge');
            const savedKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
@@ -1635,8 +1637,6 @@
                socratic: "Bạn là Gia sư AI áp dụng phương pháp Socratic của BVU. KHÔNG đưa ngay câu trả lời hoàn chỉnh. Hãy khen ngợi ngắn gọn, phân tích điểm mấu chốt và đặt 1-2 câu hỏi gợi mở thông minh để sinh viên tự suy nghĩ tìm ra đáp án."
            };
 
-           const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
            const payload = {
                contents: [{ parts: [{ text: userText }] }],
                systemInstruction: {
@@ -1645,17 +1645,26 @@
            };
 
            try {
-               const response = await fetchWithBackoff(apiUrl, {
-                   method: 'POST',
-                   headers: { 'Content-Type': 'application/json' },
-                   body: JSON.stringify(payload)
-               });
+               let response = null;
+               let result = null;
 
-               const result = await response.json();
+               for (const modelName of GEMINI_MODELS) {
+                   const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                   response = await fetchWithBackoff(apiUrl, {
+                       method: 'POST',
+                       headers: { 'Content-Type': 'application/json' },
+                       body: JSON.stringify(payload)
+                   });
+                   result = await response.json();
+                   if (response.ok) break;
+                   // Nếu lỗi không phải do tên model thì dừng vòng lặp để hiển thị lỗi
+                   if (response.status !== 404 && response.status !== 400) break;
+               }
+
                const loadingEl = document.getElementById(loadingId);
                if (loadingEl) loadingEl.remove();
 
-               if (!response.ok) {
+               if (!response || !response.ok) {
                    const errMsg = result?.error?.message || 'API Key không hợp lệ hoặc hết hạn mức truy cập.';
                    chatBox.innerHTML += `
                        <div class="flex items-start gap-3">
